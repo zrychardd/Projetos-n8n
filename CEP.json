@@ -1,0 +1,157 @@
+{
+  "name": "CEP",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "CEP",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1120,
+        -224
+      ],
+      "id": "c0eaa168-992f-4549-a030-3bf8c8023f7f",
+      "name": "Webhook",
+      "webhookId": "9634e09a-6361-4499-9fac-a8908a86788f",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.mensagem }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -256,
+        -224
+      ],
+      "id": "151e1824-2160-4d40-a426-c12153c388fd",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8001bdf3-97b5-430f-9974-acc6f84e2c56",
+              "name": "cep",
+              "value": "={{ $json.query.cep }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -880,
+        -240
+      ],
+      "id": "14899196-a68a-4c8c-9392-98b57ec8d7d9",
+      "name": "Localiza o CEP"
+    },
+    {
+      "parameters": {
+        "url": "=https://viacep.com.br/ws/{{ $json.cep }}/json/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -672,
+        -224
+      ],
+      "id": "d5c13000-eaa6-42d1-b845-06d19226f7fe",
+      "name": "API CEP"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70f6a6ac-5bdf-4c2e-9849-9704c154d6ae",
+              "name": "mensagem",
+              "value": "=CEP: {{$json.cep}}  \nCidade: {{$json.localidade}}  \nBairro: {{$json.bairro}}  \nLogradouro: {{$json.logradouro}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -224
+      ],
+      "id": "20046272-c733-4ff3-913c-9ab105480e4d",
+      "name": "Converte para mensagem"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Localiza o CEP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Localiza o CEP": {
+      "main": [
+        [
+          {
+            "node": "API CEP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API CEP": {
+      "main": [
+        [
+          {
+            "node": "Converte para mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converte para mensagem": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3f48247f-4cd4-46d9-be5e-6602037cdcd5",
+  "meta": {
+    "instanceId": "b7b661b63e7e232c8b05baac8d85d998dca79e63368c33cf062fb50aa0d09abf"
+  },
+  "nodeGroups": [],
+  "id": "nDklKGafPjaoBqxr",
+  "tags": []
+}
